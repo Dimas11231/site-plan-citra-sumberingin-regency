@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Citra Sumberingin Regency - Site Plan Interaktif</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans min-h-screen">
+
+  <header class="bg-emerald-800 text-white shadow">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col sm:flex-row justify-between items-center gap-3">
+      <div>
+        <h1 class="text-lg font-bold">Citra Sumberingin Regency</h1>
+        <p class="text-xs text-emerald-100">PT. Sari Bumi Surya Buana • Dsn. Sumberingin, Sanankulon, Blitar</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-3 text-xs">
+        <span class="bg-emerald-900/60 px-2.5 py-1 rounded">Tersedia: <strong id="count-tersedia">0</strong></span>
+        <span class="bg-amber-600/90 px-2.5 py-1 rounded">Booking: <strong id="count-booking">0</strong></span>
+        <span class="bg-rose-600/90 px-2.5 py-1 rounded">Terjual: <strong id="count-terjual">0</strong></span>
+        <button id="btn-toggle-calibrator" onclick="toggleCalibrator()" class="bg-white/15 hover:bg-white/25 border border-white/30 px-3 py-1 rounded font-semibold transition">
+          Mode Kalibrator: OFF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-5 space-y-5">
+
+    <!-- Panel Kalibrator (Hanya tampil saat ON) -->
+    <div id="calibrator-panel" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-4 text-sm">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+        <div>
+          <h2 class="font-bold text-amber-900">Mode Kalibrator Koordinat Kavling</h2>
+          <p class="text-xs text-amber-800">Pilih ID kavling, klik 4 pojok kotak kavling di gambar siteplan, lalu klik <strong>Simpan Poligon</strong>.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="cal-lot-select" class="border border-amber-400 rounded px-2 py-1 text-xs bg-white font-semibold"></select>
+          <button onclick="undoPoint()" class="bg-white border border-amber-400 hover:bg-amber-100 text-amber-900 px-3 py-1 rounded text-xs font-semibold">Undo Titik</button>
+          <button onclick="clearCurrentPoints()" class="bg-white border border-amber-400 hover:bg-amber-100 text-amber-900 px-3 py-1 rounded text-xs font-semibold">Reset</button>
+          <button onclick="savePolygon()" class="bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-1 rounded text-xs font-semibold">Simpan Poligon</button>
+        </div>
+      </div>
+      <p class="text-[11px] text-amber-700 mt-2">Titik saat ini: <span id="cal-points-preview" class="font-mono">-</span></p>
+    </div>
+
+    <!-- Peta Site Plan Interaktif -->
+    <section id="view-siteplan" class="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-3 gap-2">
+        <div>
+          <h2 class="font-bold text-slate-800">Peta Site Plan (ARS 02)</h2>
+          <p class="text-xs text-slate-500">Klik kavling pada peta atau gunakan daftar blok di bawah untuk membuka proses unit.</p>
+        </div>
+        <div id="connection-badge" class="text-[11px] px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 font-medium">
+          Memuat data...
+        </div>
+      </div>
+
+      <div class="relative overflow-auto border border-slate-300 rounded-lg bg-slate-200 max-h-[70vh]">
+        <div id="map-wrapper" class="relative inline-block">
+          <img id="siteplan-img" src="siteplan.png" alt="Siteplan Citra Sumberingin Regency" class="block max-w-none w-[1600px] h-auto select-none">
+          <svg id="siteplan-svg" class="absolute inset-0 w-full h-full"></svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Daftar Unit Cepat (Filter per Blok) -->
+    <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-3">
+        <h2 class="font-bold text-slate-800 text-sm">Daftar Unit per Blok (184 Unit Tipe 30/60)</h2>
+        <select id="filter-block" onchange="renderLotList()" class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs bg-white font-medium">
+          <option value="ALL">Semua Blok (A–I)</option>
+          <option value="A">Blok A (14 unit)</option>
+          <option value="B">Blok B (12 unit)</option>
+          <option value="C">Blok C (12 unit)</option>
+          <option value="D">Blok D (15 unit)</option>
+          <option value="E">Blok E (32 unit)</option>
+          <option value="F">Blok F (28 unit)</option>
+          <option value="G">Blok G (25 unit)</option>
+          <option value="H">Blok H (21 unit)</option>
+          <option value="I">Blok I (25 unit)</option>
+        </select>
+      </div>
+      <div id="lot-grid" class="grid grid-cols-3 sm:grid-cols-6 md:grid-cols-10 lg:grid-cols-12 gap-2"></div>
+    </section>
+
+    <!-- Halaman Detail Proses & Progres Kavling -->
+    <section id="view-detail" class="hidden space-y-4">
+      <button onclick="backToSitePlan()" class="text-sm font-semibold text-emerald-700 hover:text-emerald-900 bg-white border border-slate-200 px-4 py-2 rounded-lg shadow-sm">
+        &larr; Kembali ke Site Plan
+      </button>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div class="flex justify-between items-center border-b pb-3">
+            <div>
+              <h2 class="text-xl font-bold" id="detail-id">Kavling A-1</h2>
+              <p class="text-xs text-slate-500">Tipe 30/60</p>
+            </div>
+            <span id="detail-status-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700">Terjual</span>
+          </div>
+
+          <form onsubmit="saveBuyerData(event)" class="space-y-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Status Kavling</label>
+              <select id="input-status" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+                <option value="tersedia">Tersedia</option>
+                <option value="booking">Booking</option>
+                <option value="terjual">Terjual</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Pembeli</label>
+              <input id="input-buyer-name" type="text" required placeholder="Nama lengkap pembeli" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">No. HP / WhatsApp</label>
+              <input id="input-buyer-phone" type="text" placeholder="08..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Jenis Pembiayaan</label>
+              <select id="input-financing" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+                <option value="">-- Pilih Pembiayaan --</option>
+                <option value="Cash">Cash</option>
+                <option value="Inhouse">Inhouse</option>
+                <option value="KPR">KPR</option>
+              </select>
+            </div>
+            <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2.5 rounded-lg text-sm">
+              Simpan Data Pembeli
+            </button>
+          </form>
+        </div>
+
+        <div class="lg:col-span-2 space-y-5">
+          <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+            <div class="flex justify-between items-center mb-2">
+              <h3 class="font-bold text-slate-800">Progres Pembangunan</h3>
+              <span id="current-progress-text" class="text-xl font-bold text-emerald-700">0%</span>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-4 overflow-hidden">
+              <div id="current-progress-bar" class="bg-emerald-600 h-4 rounded-full transition-all" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+            <h3 class="font-bold text-slate-800 mb-3">Update Progres Berkala & Foto</h3>
+            <form onsubmit="addProgressUpdate(event)" class="space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Persentase (%): <strong id="range-val" class="text-emerald-700">0%</strong></label>
+                  <input id="input-progress-pct" type="range" min="0" max="100" step="5" value="0" oninput="document.getElementById('range-val').innerText = this.value + '%'" class="w-full accent-emerald-600">
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Upload Foto Progres</label>
+                  <input id="input-progress-photo" type="file" accept="image/*" required class="w-full text-xs text-slate-500">
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Catatan Pekerjaan</label>
+                <textarea id="input-progress-note" rows="2" placeholder="Contoh: Pondasi & sloof selesai..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"></textarea>
+              </div>
+              <button type="submit" id="btn-submit-progress" class="bg-slate-800 hover:bg-slate-900 text-white font-semibold px-5 py-2 rounded-lg text-sm">
+                + Simpan Update Progres
+              </button>
+            </form>
+          </div>
+
+          <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+            <h3 class="font-bold text-slate-800 mb-3">Riwayat Foto & Progres</h3>
+            <div id="progress-history" class="space-y-3"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
