@@ -411,8 +411,6 @@ async function resetLotData(lotId) {
   openLot(lot.id);
   alert(`Kavling ${lot.id} berhasil dikembalikan ke Tersedia.`);
 }
-const rawStatus = String(lot.status || 'tersedia').toLowerCase().trim();
-const isBooked = rawStatus === 'booking' || rawStatus === 'dipesan' || rawStatus === 'terpesan';
 
 async function saveBuyerData(e) {
   e.preventDefault();
