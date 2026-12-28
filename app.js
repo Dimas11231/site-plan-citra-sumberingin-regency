@@ -71,8 +71,12 @@ function saveLocal() {
 
 function renderStats() {
   document.getElementById('count-tersedia').innerText = lots.filter(l => l.status === 'tersedia').length;
-  document.getElementById('count-booking').innerText = lots.filter(l => l.status === 'booking').length;
+  document.getElementById('count-booking').innerText = lots.filter(l => l.status === 'booking' || l.status === 'dipesan').length;
   document.getElementById('count-terjual').innerText = lots.filter(l => l.status === 'terjual').length;
+  const elSerah = document.getElementById('count-serah-terima');
+  if (elSerah) {
+    elSerah.innerText = lots.filter(l => l.status === 'serah_terima').length;
+  }
 }
 
 function renderLotList() {
@@ -81,13 +85,25 @@ function renderLotList() {
   const filtered = filter === 'ALL' ? lots : lots.filter(l => l.block === filter);
 
   grid.innerHTML = filtered.map(lot => {
-    let cls = 'bg-emerald-50 border-emerald-300 text-emerald-800 hover:bg-emerald-100';
-    if (lot.status === 'booking') cls = 'bg-amber-50 border-amber-300 text-amber-800 hover:bg-amber-100';
-    if (lot.status === 'terjual') cls = 'bg-rose-50 border-rose-300 text-rose-800 hover:bg-rose-100';
+    let cls = 'bg-white border-slate-300 text-slate-800 hover:bg-slate-50'; // tersedia (putih)
+    if (lot.status === 'booking' || lot.status === 'dipesan') {
+      cls = 'bg-yellow-300 border-yellow-500 text-slate-900 hover:bg-yellow-400'; // dipesan/booking (kuning)
+    }
+    if (lot.status === 'terjual') {
+      cls = 'bg-emerald-500 border-emerald-700 text-white hover:bg-emerald-600'; // terjual (hijau)
+    }
+    if (lot.status === 'serah_terima') {
+      cls = 'bg-red-600 border-red-800 text-white hover:bg-red-700'; // serah terima kunci (merah)
+    }
+
+  const labelBawah = (lot.status === 'terjual' || lot.status === 'serah_terima')
+      ? (lot.progress_pct ?? 0) + '%'
+      : lot.status;
+
     return `
       <button onclick="openLot('${lot.id}')" class="border rounded-lg py-2 px-1 text-center transition ${cls}">
         <div class="text-xs font-bold">${lot.id}</div>
-        <div class="text-[10px] uppercase">${lot.status === 'terjual' ? lot.progress_pct + '%' : lot.status}</div>
+        <div class="text-[10px] uppercase">${labelBawah}</div>
       </button>
     `;
   }).join('');
