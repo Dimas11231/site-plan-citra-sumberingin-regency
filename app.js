@@ -309,20 +309,79 @@ function backToSitePlan() {
 }
 
 async function saveBuyerData(e) {
-  async function resetLotData(lotId) {
-  const lot = lots.find(l => l.id === lotId);
+  e.preventDefault();
+  if (!selectedLotId) return;
+
+  const lot = lots.find(l => l.id === selectedLotId);
+  if (!lot) return;
+
+  const statusVal = document.getElementById('input-status').value;
+  const buyerName = document.getElementById('input-buyer-name').value.trim();
+  const buyerPhone = document.getElementById('input-buyer-phone').value.trim();
+  const financingType = document.getElementById('input-financing').value;
+  const bankInput = document.getElementById('input-bank');
+  const bankName = bankInput ? bankInput.value.trim() : (lot.bank_name || '');
+  const progressInput = document.getElementById('input-progress-pct');
+  const progressPct = progressInput ? Number(progressInput.value || 0) : (lot.progress_pct || 0);
+
+  const normalizedStatus = (statusVal === 'booking' || statusVal === 'dipesan') ? 'terpesan' : statusVal;
+  const updatedAt = new Date().toISOString();
+
+  lot.status = normalizedStatus;
+  lot.buyer_name = buyerName;
+  lot.buyer_phone = buyerPhone;
+  lot.financing_type = financingType;
+  lot.bank_name = bankName;
+  lot.progress_pct = progressPct;
+  lot.updated_at = updatedAt;
+
+  if (!useLocalMode) {
+    const { error } = await supabaseClient
+      .from('lots')
+      .update({
+        status: normalizedStatus,
+        buyer_name: buyerName || null,
+        buyer_phone: buyerPhone || null,
+        financing_type: financingType || null,
+        bank_name: bankName || null,
+        progress_pct: progressPct,
+        updated_at: updatedAt
+      })
+      .eq('id', lot.id);
+
+    if (error) {
+      alert('Gagal menyimpan data: ' + error.message);
+      return;
+    }
+  } else {
+    saveLocal();
+  }
+
+  renderStats();
+  renderLotList();
+  renderPolygons();
+  openLot(lot.id);
+  alert(`Data Kavling ${lot.id} berhasil disimpan.`);
+}
+
+async function resetLotData(lotId) {
+  const id = lotId || selectedLotId;
+  const lot = lots.find(l => l.id === id);
   if (!lot) return;
 
   if (!confirm(`Batalkan transaksi dan kembalikan Kavling ${lot.id} menjadi Tersedia?`)) {
     return;
   }
 
+  const updatedAt = new Date().toISOString();
+
   lot.status = 'tersedia';
   lot.buyer_name = '';
   lot.buyer_phone = '';
   lot.financing_type = '';
   lot.bank_name = '';
-  lot.updated_at = new Date().toISOString();
+  lot.progress_pct = 0;
+  lot.updated_at = updatedAt;
 
   if (!useLocalMode) {
     const { error } = await supabaseClient
@@ -333,7 +392,8 @@ async function saveBuyerData(e) {
         buyer_phone: null,
         financing_type: null,
         bank_name: null,
-        updated_at: lot.updated_at
+        progress_pct: 0,
+        updated_at: updatedAt
       })
       .eq('id', lot.id);
 
@@ -347,8 +407,11 @@ async function saveBuyerData(e) {
 
   renderStats();
   renderLotList();
-  renderPolygons(); 
-    const rawStatus = String(lot.status || 'tersedia').toLowerCase().trim();
+  renderPolygons();
+  openLot(lot.id);
+  alert(`Kavling ${lot.id} berhasil dikembalikan ke Tersedia.`);
+}
+const rawStatus = String(lot.status || 'tersedia').toLowerCase().trim();
 const isBooked = rawStatus === 'booking' || rawStatus === 'dipesan' || rawStatus === 'terpesan';
 
 let fill = lot.polygon_points ? 'rgba(255, 255, 255, 0.45)' : 'rgba(255, 255, 255, 0.15)';
