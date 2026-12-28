@@ -139,12 +139,20 @@ function renderPolygons() {
   const svg = document.getElementById('siteplan-svg');
   let html = '';
 
-  lots.forEach(lot => {
+ lots.forEach(lot => {
     if (!lot.polygon_points) return;
-    let fill = 'rgba(16, 185, 129, 0.35)';
-    let stroke = '#047857';
-    if (lot.status === 'booking') { fill = 'rgba(245, 158, 11, 0.45)'; stroke = '#b45309'; }
-    if (lot.status === 'terjual') { fill = 'rgba(244, 63, 94, 0.45)'; stroke = '#be123c'; }
+    let fill = 'rgba(255, 255, 255, 0.85)'; // tersedia (putih)
+    let stroke = '#64748b';
+    if (lot.status === 'booking' || lot.status === 'dipesan') {
+      fill = 'rgba(250, 204, 21, 0.65)'; stroke = '#ca8a04'; // booking / dipesan (kuning)
+    }
+    if (lot.status === 'terjual') {
+      fill = 'rgba(34, 197, 94, 0.65)'; stroke = '#15803d'; // terjual (hijau)
+    }
+    if (lot.status === 'serah_terima') {
+      fill = 'rgba(239, 68, 68, 0.72)'; stroke = '#b91c1c'; // serah terima kunci (merah)
+    }
+    
     html += `<polygon points="${lot.polygon_points}" fill="${fill}" stroke="${stroke}" stroke-width="2" class="cursor-pointer hover:opacity-90" onclick="if(!calibratorMode) openLot('${lot.id}')"><title>${lot.id} (${lot.status} - ${lot.progress_pct}%)</title></polygon>`;
   });
 
