@@ -136,7 +136,62 @@ function setupSvgOverlay() {
     renderPolygons();
   };
 }
+function getFallbackPolygon(lot, svg) {
+  const vb = svg?.viewBox?.baseVal;
+  const w = (vb && vb.width) || 1600;
+  const h = (vb && vb.height) || 1100;
 
+  const match = String(lot.id || '').match(/^([A-Za-z]+)[-_\s]*(\d+)/);
+  const blockChar = match ? match[1].toUpperCase() : 'A';
+  const num = match ? Math.max(1, parseInt(match[2], 10)) : 1;
+
+  const blockIndex = Math.max(0, blockChar.charCodeAt(0) - 65);
+  const colsPerBlock = 6;
+  const col = (num - 1) % colsPerBlock;
+  const row = Math.floor((num - 1) / colsPerBlock);
+
+  const marginX = w * 0.04;
+  const marginY = h * 0.06;
+  const blockGapX = w * 0.03;
+  const blockWidth = (w - marginX * 2 - blockGapX * 2) / 3;
+  const blockCol = blockIndex % 3;
+  const blockRow = Math.floor(blockIndex / 3);
+
+  const cellW = (blockWidth - 16) / colsPerBlock;
+  const cellH = 26;
+  const x1 = Math.round(marginX + blockCol * (blockWidth + blockGapX) + col * (cellW + 2));
+  const y1 = Math.round(marginY + blockRow * 150 + row * (cellH + 4));
+  const x2 = Math.round(x1 + cellW);
+  const y2 = Math.round(y1 + cellH);
+
+  return `${x1},${y1} ${x2},${y1} ${x2},${y2} ${x1},${y2}`;
+}
+
+function renderPolygons() {
+  const svg = document.getElementById('siteplan-svg');
+  if (!svg) return;
+  let html = '';
+
+  lots.forEach(lot => {
+    const points = lot.polygon_points || getFallbackPolygon(lot, svg);
+    let fill = lot.polygon_points ? 'rgba(255, 255, 255, 0.45)' : 'rgba(255, 255, 255, 0.15)';
+    let stroke = lot.polygon_points ? '#64748b' : 'rgba(100, 116, 139, 0.45)';
+
+    if (lot.status === 'booking' || lot.status === 'dipesan' || lot.status === 'terpesan') {
+      fill = 'rgba(250, 204, 21, 0.78)'; stroke = '#ca8a04';
+    }
+    if (lot.status === 'terjual') {
+      fill = 'rgba(34, 197, 94, 0.72)'; stroke = '#15803d';
+    }
+    if (lot.status === 'serah_terima') {
+      fill = 'rgba(239, 68, 68, 0.78)'; stroke = '#b91c1c';
+    }
+
+    html += `<polygon points="${points}" fill="${fill}" stroke="${stroke}" stroke-width="2.5" class="cursor-pointer hover:opacity-90" onclick="if(!calibratorMode) openLot('${lot.id}')"></polygon>`;
+  });
+
+  svg.innerHTML = html;
+}
 function renderPolygons() {
   const svg = document.getElementById('siteplan-svg');
   let html = '';
