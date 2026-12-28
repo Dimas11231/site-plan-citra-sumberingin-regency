@@ -416,3 +416,90 @@ function getSelectedBankValue() {
 }
 
 initApp();
+const BANK_OPTIONS = [
+  { value: '', label: '-- Tanpa Bank / Belum Pilih --', logo: '' },
+  { value: 'BTN', label: 'Bank BTN', logo: 'btn.png' },
+  { value: 'BRI', label: 'Bank BRI', logo: 'bri.png' },
+  { value: 'Mandiri', label: 'Bank Mandiri', logo: 'mandiri.png' },
+  { value: 'BSI', label: 'Bank BSI', logo: 'bsi.png' },
+  { value: 'BNI', label: 'Bank BNI', logo: 'bni.png' },
+  { value: 'Lainnya', label: 'Bank Lainnya', logo: '' }
+];
+
+function ensureBankControl() {
+  if (document.getElementById('input-bank-name')) return;
+  const financingEl = document.getElementById('input-financing');
+  if (!financingEl) return;
+
+  const wrapper = document.createElement('div');
+  wrapper.id = 'bank-control-wrapper';
+  wrapper.className = 'mt-3 space-y-2';
+  wrapper.innerHTML = `
+    <label for="input-bank-name" class="block text-sm font-medium text-slate-700">Bank (KPR)</label>
+    <select id="input-bank-name" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white">
+      ${BANK_OPTIONS.map(b => `<option value="${b.value}">${b.label}</option>`).join('')}
+    </select>
+    <div id="bank-logo-preview" class="hidden items-center gap-2.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
+      <img id="bank-logo-img" src="" alt="Logo Bank" class="h-7 w-auto object-contain hidden" />
+      <span id="bank-logo-label" class="text-sm font-semibold text-slate-700"></span>
+    </div>
+  `;
+
+  const anchor = financingEl.closest('.mb-3, .mb-4, .space-y-1, .space-y-2') || financingEl;
+  anchor.insertAdjacentElement('afterend', wrapper);
+
+  document.getElementById('input-bank-name').addEventListener('change', (e) => {
+    renderBankLogoPreview(e.target.value);
+  });
+
+  financingEl.addEventListener('change', (e) => {
+    toggleBankVisibility(e.target.value);
+  });
+}
+
+function toggleBankVisibility(financingType) {
+  const wrapper = document.getElementById('bank-control-wrapper');
+  if (!wrapper) return;
+  const show = String(financingType || '').toLowerCase() === 'kpr';
+  wrapper.classList.toggle('hidden', !show);
+}
+
+function renderBankLogoPreview(bankValue) {
+  const box = document.getElementById('bank-logo-preview');
+  const img = document.getElementById('bank-logo-img');
+  const label = document.getElementById('bank-logo-label');
+  if (!box || !img || !label) return;
+
+  const found = BANK_OPTIONS.find(b => b.value === bankValue);
+  if (!found || !found.value) {
+    box.classList.add('hidden');
+    box.classList.remove('flex');
+    return;
+  }
+
+  label.textContent = found.label;
+  if (found.logo) {
+    img.src = found.logo;
+    img.classList.remove('hidden');
+  } else {
+    img.removeAttribute('src');
+    img.classList.add('hidden');
+  }
+  box.classList.remove('hidden');
+  box.classList.add('flex');
+}
+
+function syncBankControl(financingType, bankName) {
+  ensureBankControl();
+  const select = document.getElementById('input-bank-name');
+  if (select) select.value = bankName || '';
+  toggleBankVisibility(financingType);
+  renderBankLogoPreview(bankName || '');
+}
+
+function getSelectedBankValue() {
+  ensureBankControl();
+  const financingType = document.getElementById('input-financing')?.value || '';
+  if (String(financingType).toLowerCase() !== 'kpr') return '';
+  return document.getElementById('input-bank-name')?.value || '';
+}
