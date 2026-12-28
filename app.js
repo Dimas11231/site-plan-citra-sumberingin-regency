@@ -19,6 +19,7 @@ function buildDefaultLots() {
         buyer_name: '',
         buyer_phone: '',
         financing_type: '',
+        bank_name: '',
         progress_pct: 0,
         polygon_points: '',
         logs: []
@@ -200,6 +201,7 @@ async function openLot(lotId) {
   document.getElementById('input-buyer-name').value = lot.buyer_name || '';
   document.getElementById('input-buyer-phone').value = lot.buyer_phone || '';
   document.getElementById('input-financing').value = lot.financing_type || '';
+  syncBankControl(lot.financing_type || '', lot.bank_name || '');
   document.getElementById('input-progress-pct').value = lot.progress_pct || 0;
   document.getElementById('range-val').innerText = `${lot.progress_pct || 0}%`;
 
@@ -227,11 +229,12 @@ function backToSitePlan() {
 
 async function saveBuyerData(e) {
   e.preventDefault();
-  const lot = lots.find(l => l.id === selectedLotId);
+ const lot = lots.find(l => l.id === selectedLotId);
   lot.status = document.getElementById('input-status').value;
   lot.buyer_name = document.getElementById('input-buyer-name').value.trim();
   lot.buyer_phone = document.getElementById('input-buyer-phone').value.trim();
   lot.financing_type = document.getElementById('input-financing').value;
+  lot.bank_name = getSelectedBankValue();
 
   if (!useLocalMode) {
     const { error } = await supabaseClient.from('lots').update({
@@ -239,6 +242,7 @@ async function saveBuyerData(e) {
       buyer_name: lot.buyer_name,
       buyer_phone: lot.buyer_phone,
       financing_type: lot.financing_type,
+      bank_name: lot.bank_name,
       updated_at: new Date().toISOString()
     }).eq('id', lot.id);
     if (error) return alert('Gagal menyimpan data: ' + error.message);
@@ -249,7 +253,6 @@ async function saveBuyerData(e) {
   alert(`Data pembeli Kavling ${lot.id} berhasil disimpan!`);
   openLot(lot.id);
 }
-
 async function loadLogs(lot) {
   const container = document.getElementById('progress-history');
   let logs = lot.logs || [];
@@ -324,6 +327,92 @@ async function addProgressUpdate(e) {
     btn.disabled = false;
     btn.innerText = '+ Simpan Update Progres';
   }
+}const BANK_OPTIONS = [
+  { value: '', label: '-- Tanpa Bank / Belum Pilih --', logo: '' },
+  { value: 'BTN', label: 'Bank BTN', logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Logo_BTN.svg/512px-Logo_BTN.svg.png' },
+  { value: 'BRI', label: 'Bank BRI', logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/BRI_2020.svg/512px-BRI_2020.svg.png' },
+  { value: 'Mandiri', label: 'Bank Mandiri', logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ad/Bank_Mandiri_logo_2016.svg/512px-Bank_Mandiri_logo_2016.svg.png' },
+  { value: 'BSI', label: 'Bank BSI', logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a0/Bank_Syariah_Indonesia.svg/512px-Bank_Syariah_Indonesia.svg.png' },
+  { value: 'BNI', label: 'Bank BNI', logo: 'https://upload.wikimedia.org/wikipedia/id/thumb/5/55/BNI_logo.svg/512px-BNI_logo.svg.png' },
+  { value: 'Lainnya', label: 'Bank Lainnya', logo: '' }
+];
+
+function ensureBankControl() {
+  if (document.getElementById('input-bank-name')) return;
+  const financingEl = document.getElementById('input-financing');
+  if (!financingEl) return;
+
+  const wrapper = document.createElement('div');
+  wrapper.id = 'bank-control-wrapper';
+  wrapper.className = 'mt-3 space-y-2';
+  wrapper.innerHTML = `
+    <label for="input-bank-name" class="block text-sm font-medium text-slate-700">Bank (KPR)</label>
+    <select id="input-bank-name" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white">
+      ${BANK_OPTIONS.map(b => `<option value="${b.value}">${b.label}</option>`).join('')}
+    </select>
+    <div id="bank-logo-preview" class="hidden items-center gap-2.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
+      <img id="bank-logo-img" src="" alt="Logo Bank" class="h-7 w-auto object-contain hidden" />
+      <span id="bank-logo-label" class="text-sm font-semibold text-slate-700"></span>
+    </div>
+  `;
+
+  const anchor = financingEl.closest('.mb-3, .mb-4, .space-y-1, .space-y-2') || financingEl;
+  anchor.insertAdjacentElement('afterend', wrapper);
+
+  document.getElementById('input-bank-name').addEventListener('change', (e) => {
+    renderBankLogoPreview(e.target.value);
+  });
+
+  financingEl.addEventListener('change', (e) => {
+    toggleBankVisibility(e.target.value);
+  });
+}
+
+function toggleBankVisibility(financingType) {
+  const wrapper = document.getElementById('bank-control-wrapper');
+  if (!wrapper) return;
+  const show = String(financingType || '').toLowerCase() === 'kpr';
+  wrapper.classList.toggle('hidden', !show);
+}
+
+function renderBankLogoPreview(bankValue) {
+  const box = document.getElementById('bank-logo-preview');
+  const img = document.getElementById('bank-logo-img');
+  const label = document.getElementById('bank-logo-label');
+  if (!box || !img || !label) return;
+
+  const found = BANK_OPTIONS.find(b => b.value === bankValue);
+  if (!found || !found.value) {
+    box.classList.add('hidden');
+    box.classList.remove('flex');
+    return;
+  }
+
+  label.textContent = found.label;
+  if (found.logo) {
+    img.src = found.logo;
+    img.classList.remove('hidden');
+  } else {
+    img.removeAttribute('src');
+    img.classList.add('hidden');
+  }
+  box.classList.remove('hidden');
+  box.classList.add('flex');
+}
+
+function syncBankControl(financingType, bankName) {
+  ensureBankControl();
+  const select = document.getElementById('input-bank-name');
+  if (select) select.value = bankName || '';
+  toggleBankVisibility(financingType);
+  renderBankLogoPreview(bankName || '');
+}
+
+function getSelectedBankValue() {
+  ensureBankControl();
+  const financingType = document.getElementById('input-financing')?.value || '';
+  if (String(financingType).toLowerCase() !== 'kpr') return '';
+  return document.getElementById('input-bank-name')?.value || '';
 }
 
 initApp();
