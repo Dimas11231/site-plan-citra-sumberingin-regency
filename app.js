@@ -410,7 +410,7 @@ async function resetLotData(lotId) {
   renderPolygons();
   openLot(lot.id);
   alert(`Kavling ${lot.id} berhasil dikembalikan ke Tersedia.`);
-}
+  }
 
 async function saveBuyerData(e) {
   e.preventDefault();
