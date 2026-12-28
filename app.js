@@ -277,6 +277,9 @@ async function saveBuyerData(e) {
   }
 
   alert(`Data pembeli Kavling ${lot.id} berhasil disimpan!`);
+  renderStats();
+  renderLotList();
+  renderPolygons();
   openLot(lot.id);
 }
 async function loadLogs(lot) {
