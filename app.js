@@ -329,11 +329,11 @@ async function addProgressUpdate(e) {
   }
 }const BANK_OPTIONS = [
   { value: '', label: '-- Tanpa Bank / Belum Pilih --', logo: '' },
-  { value: 'BTN', label: 'Bank BTN', logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Logo_BTN.svg/512px-Logo_BTN.svg.png' },
-  { value: 'BRI', label: 'Bank BRI', logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/BRI_2020.svg/512px-BRI_2020.svg.png' },
-  { value: 'Mandiri', label: 'Bank Mandiri', logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ad/Bank_Mandiri_logo_2016.svg/512px-Bank_Mandiri_logo_2016.svg.png' },
-  { value: 'BSI', label: 'Bank BSI', logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a0/Bank_Syariah_Indonesia.svg/512px-Bank_Syariah_Indonesia.svg.png' },
-  { value: 'BNI', label: 'Bank BNI', logo: 'https://upload.wikimedia.org/wikipedia/id/thumb/5/55/BNI_logo.svg/512px-BNI_logo.svg.png' },
+  { value: 'BTN', label: 'Bank BTN', logo: 'bank_BTN.png' },
+  { value: 'BRI', label: 'Bank BRI', logo: 'Bank-BRI.png' },
+  { value: 'Mandiri', label: 'Bank Mandiri', logo: 'Bank-Mandiri.png' },
+  { value: 'BSI', label: 'Bank BSI', logo: 'Bank-BSI.png' },
+  { value: 'BNI', label: 'Bank BNI', logo: 'Bank-BNI.png' },
   { value: 'Lainnya', label: 'Bank Lainnya', logo: '' }
 ];
 
