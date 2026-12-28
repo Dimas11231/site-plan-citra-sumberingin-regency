@@ -416,12 +416,3 @@ function getSelectedBankValue() {
 }
 
 initApp();
-const BANK_OPTIONS = [
-  { value: '', label: '-- Tanpa Bank / Belum Pilih --', logo: '' },
-  { value: 'BTN', label: 'Bank BTN', logo: 'bank_BTN .png' },
-  { value: 'BRI', label: 'Bank BRI', logo: 'Bank_BRI.png' },
-  { value: 'Mandiri', label: 'Bank Mandiri', logo: 'Logo Bank Mandiri.png' },
-  { value: 'BSI', label: 'Bank BSI', logo: 'Bank_BSI.png' },
-  { value: 'BNI', label: 'Bank BNI', logo: 'Bank BNI.png' },
-  { value: 'Lainnya', label: 'Bank Lainnya', logo: '' }
-];
