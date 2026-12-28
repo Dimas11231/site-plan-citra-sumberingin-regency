@@ -143,11 +143,11 @@ function renderPolygons() {
 
  lots.forEach(lot => {
     if (!lot.polygon_points) return;
-    let fill = 'rgba(255, 255, 255, 0.85)'; // tersedia (putih)
-    let stroke = '#64748b';
-    if (lot.status === 'booking' || lot.status === 'dipesan') {
-      fill = 'rgba(250, 204, 21, 0.65)'; stroke = '#ca8a04'; // booking / dipesan (kuning)
-    }
+    let fill = 'rgba(255, 255, 255, 0.45)'; // tersedia (putih)
+let stroke = '#64748b';
+if (lot.status === 'booking' || lot.status === 'dipesan' || lot.status === 'terpesan') {
+  fill = 'rgba(250, 204, 21, 0.78)'; stroke = '#ca8a04'; // terpesan (kuning)
+}
     if (lot.status === 'terjual') {
       fill = 'rgba(34, 197, 94, 0.65)'; stroke = '#15803d'; // terjual (hijau)
     }
@@ -155,7 +155,7 @@ function renderPolygons() {
       fill = 'rgba(239, 68, 68, 0.72)'; stroke = '#b91c1c'; // serah terima kunci (merah)
     }
     
-    html += `<polygon points="${lot.polygon_points}" fill="${fill}" stroke="${stroke}" stroke-width="2" class="cursor-pointer hover:opacity-90" onclick="if(!calibratorMode) openLot('${lot.id}')"><title>${lot.id} (${lot.status} - ${lot.progress_pct}%)</title></polygon>`;
+    html += `<polygon points="${lot.polygon_points}" fill="${fill}" stroke="${stroke}" stroke-width="3" class="cursor-pointer hover:opacity-90" onclick="if(!calibratorMode) openLot('${lot.id}')"><title>${lot.id} (${lot.status} - ${lot.progress_pct}%)</title></polygon>`;
   });
 
   if (calibratorMode && tempPoints.length > 0) {
