@@ -414,8 +414,16 @@ async function resetLotData(lotId) {
 const rawStatus = String(lot.status || 'tersedia').toLowerCase().trim();
 const isBooked = rawStatus === 'booking' || rawStatus === 'dipesan' || rawStatus === 'terpesan';
 
-    e.preventDefault();
- const lot = lots.find(l => l.id === selectedLotId);
+async function saveBuyerData(e) {
+  e.preventDefault();
+  if (!selectedLotId) return;
+
+  const lot = lots.find(l => l.id === selectedLotId);
+  if (!lot) return;
+
+  lot.status = document.getElementById('input-status').value;
+  lot.buyer_name = document.getElementById('input-buyer-name').value.trim();
+  lot.buyer_phone = document.getElementById('input-buyer-phone').value.trim();
   lot.status = document.getElementById('input-status').value;
   lot.buyer_name = document.getElementById('input-buyer-name').value.trim();
   lot.buyer_phone = document.getElementById('input-buyer-phone').value.trim();
