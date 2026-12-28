@@ -414,23 +414,7 @@ async function resetLotData(lotId) {
 const rawStatus = String(lot.status || 'tersedia').toLowerCase().trim();
 const isBooked = rawStatus === 'booking' || rawStatus === 'dipesan' || rawStatus === 'terpesan';
 
-let fill = lot.polygon_points ? 'rgba(255, 255, 255, 0.45)' : 'rgba(255, 255, 255, 0.15)';
-let stroke = lot.polygon_points ? '#64748b' : 'rgba(100, 116, 139, 0.45)';
-
-if (isBooked) {
-  fill = 'rgba(250, 204, 21, 0.78)';
-  stroke = '#ca8a04';
-} else if (rawStatus === 'terjual') {
-  fill = 'rgba(34, 197, 94, 0.72)';
-  stroke = '#15803d';
-} else if (rawStatus === 'serah_terima') {
-  fill = 'rgba(239, 68, 68, 0.78)';
-  stroke = '#b91c1c';
-}
-  openLot(lot.id);
-  alert(`Kavling ${lot.id} berhasil dikembalikan ke Tersedia.`);
-}
-  e.preventDefault();
+    e.preventDefault();
  const lot = lots.find(l => l.id === selectedLotId);
   lot.status = document.getElementById('input-status').value;
   lot.buyer_name = document.getElementById('input-buyer-name').value.trim();
