@@ -71,7 +71,10 @@ function saveLocal() {
 
 function renderStats() {
   document.getElementById('count-tersedia').innerText = lots.filter(l => l.status === 'tersedia').length;
-  document.getElementById('count-booking').innerText = lots.filter(l => l.status === 'booking' || l.status === 'dipesan').length;
+  const elTerpesan = document.getElementById('count-terpesan');
+  if (elTerpesan) {
+    elTerpesan.innerText = lots.filter(l => l.status === 'booking' || l.status === 'dipesan' || l.status === 'terpesan').length;
+  }
   document.getElementById('count-terjual').innerText = lots.filter(l => l.status === 'terjual').length;
   const elSerah = document.getElementById('count-serah-terima');
   if (elSerah) {
@@ -86,8 +89,8 @@ function renderLotList() {
 
   grid.innerHTML = filtered.map(lot => {
     let cls = 'bg-white border-slate-300 text-slate-800 hover:bg-slate-50'; // tersedia (putih)
-    if (lot.status === 'booking' || lot.status === 'dipesan') {
-      cls = 'bg-yellow-300 border-yellow-500 text-slate-900 hover:bg-yellow-400'; // dipesan/booking (kuning)
+    if (lot.status === 'booking' || lot.status === 'dipesan' || lot.status === 'terpesan') {
+      cls = 'bg-yellow-300 border-yellow-500 text-slate-900 hover:bg-yellow-400'; // terpesan (kuning)
     }
     if (lot.status === 'terjual') {
       cls = 'bg-emerald-500 border-emerald-700 text-white hover:bg-emerald-600'; // terjual (hijau)
@@ -96,9 +99,9 @@ function renderLotList() {
       cls = 'bg-red-600 border-red-800 text-white hover:bg-red-700'; // serah terima kunci (merah)
     }
 
-  const labelBawah = (lot.status === 'terjual' || lot.status === 'serah_terima')
+    const labelBawah = (lot.status === 'terjual' || lot.status === 'serah_terima')
       ? (lot.progress_pct ?? 0) + '%'
-      : lot.status;
+      : (lot.status === 'booking' || lot.status === 'dipesan' ? 'terpesan' : lot.status);
 
     return `
       <button onclick="openLot('${lot.id}')" class="border rounded-lg py-2 px-1 text-center transition ${cls}">
@@ -108,7 +111,6 @@ function renderLotList() {
     `;
   }).join('');
 }
-
 function setupSvgOverlay() {
   const img = document.getElementById('siteplan-img');
   const svg = document.getElementById('siteplan-svg');
