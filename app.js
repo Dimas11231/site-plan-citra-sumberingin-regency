@@ -411,7 +411,6 @@ async function resetLotData(lotId) {
   openLot(lot.id);
   alert(`Kavling ${lot.id} berhasil dikembalikan ke Tersedia.`);
   }
-
 async function saveBuyerData(e) {
   e.preventDefault();
   if (!selectedLotId) return;
@@ -422,26 +421,25 @@ async function saveBuyerData(e) {
   lot.status = document.getElementById('input-status').value;
   lot.buyer_name = document.getElementById('input-buyer-name').value.trim();
   lot.buyer_phone = document.getElementById('input-buyer-phone').value.trim();
-  lot.status = document.getElementById('input-status').value;
-  lot.buyer_name = document.getElementById('input-buyer-name').value.trim();
-  lot.buyer_phone = document.getElementById('input-buyer-phone').value.trim();
   lot.financing_type = document.getElementById('input-financing').value;
   lot.bank_name = getSelectedBankValue();
-
+  lot.updated_at = new Date().toISOString();
   if (!useLocalMode) {
-    const { error } = await supabaseClient.from('lots').update({
-      status: lot.status,
-      buyer_name: lot.buyer_name,
-      buyer_phone: lot.buyer_phone,
-      financing_type: lot.financing_type,
-      bank_name: lot.bank_name,
-      updated_at: new Date().toISOString()
-    }).eq('id', lot.id);
+    const { error } = await supabaseClient
+      .from('lots')
+      .update({
+        status: lot.status,
+        buyer_name: lot.buyer_name,
+        buyer_phone: lot.buyer_phone,
+        financing_type: lot.financing_type,
+        bank_name: lot.bank_name,
+        updated_at: lot.updated_at
+      })
+      .eq('id', lot.id);
     if (error) return alert('Gagal menyimpan data: ' + error.message);
   } else {
     saveLocal();
-  }
-
+    }
   alert(`Data pembeli Kavling ${lot.id} berhasil disimpan!`);
   renderStats();
   renderLotList();
