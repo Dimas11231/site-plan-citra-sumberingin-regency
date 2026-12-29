@@ -187,7 +187,7 @@ function renderPolygons() {
       fill = 'rgba(239, 68, 68, 0.78)'; stroke = '#b91c1c';
     }
 
-    html += `<polygon points="${points}" fill="${fill}" stroke="${stroke}" stroke-width="2.5" class="cursor-pointer hover:opacity-90" onclick="if(!calibratorMode) openLot('${lot.id}')"></polygon>`;
+    html += `<polygon points="${points}" fill="${fill}" stroke="${stroke}" stroke-width="2.5" class="cursor-pointer hover:opacity-90" onclick="if(!calibratorMode) handlePolygonClick('${lot.id}')"></polygon>`;
   });
 
   svg.innerHTML = html;
@@ -210,7 +210,7 @@ if (lot.status === 'booking' || lot.status === 'dipesan' || lot.status === 'terp
       fill = 'rgba(239, 68, 68, 0.72)'; stroke = '#b91c1c'; // serah terima kunci (merah)
     }
     
-    html += `<polygon points="${lot.polygon_points}" fill="${fill}" stroke="${stroke}" stroke-width="3" class="cursor-pointer hover:opacity-90" onclick="if(!calibratorMode) openLot('${lot.id}')"><title>${lot.id} (${lot.status} - ${lot.progress_pct}%)</title></polygon>`;
+    html += `<polygon points="${lot.polygon_points}" fill="${fill}" stroke="${stroke}" stroke-width="3" class="cursor-pointer hover:opacity-90" onclick="if(!calibratorMode) handlePolygonClick('${lot.id}')"><title>${lot.id} (${lot.status} - ${lot.progress_pct}%)</title></polygon>`;
   });
 
   if (calibratorMode && tempPoints.length > 0) {
@@ -411,41 +411,6 @@ async function resetLotData(lotId) {
   openLot(lot.id);
   alert(`Kavling ${lot.id} berhasil dikembalikan ke Tersedia.`);
   }
-async function saveBuyerData(e) {
-  e.preventDefault();
-  if (!selectedLotId) return;
-
-  const lot = lots.find(l => l.id === selectedLotId);
-  if (!lot) return;
-
-  lot.status = document.getElementById('input-status').value;
-  lot.buyer_name = document.getElementById('input-buyer-name').value.trim();
-  lot.buyer_phone = document.getElementById('input-buyer-phone').value.trim();
-  lot.financing_type = document.getElementById('input-financing').value;
-  lot.bank_name = getSelectedBankValue();
-  lot.updated_at = new Date().toISOString();
-  if (!useLocalMode) {
-    const { error } = await supabaseClient
-      .from('lots')
-      .update({
-        status: lot.status,
-        buyer_name: lot.buyer_name,
-        buyer_phone: lot.buyer_phone,
-        financing_type: lot.financing_type,
-        bank_name: lot.bank_name,
-        updated_at: lot.updated_at
-      })
-      .eq('id', lot.id);
-    if (error) return alert('Gagal menyimpan data: ' + error.message);
-  } else {
-    saveLocal();
-    }
-  alert(`Data pembeli Kavling ${lot.id} berhasil disimpan!`);
-  renderStats();
-  renderLotList();
-  renderPolygons();
-  openLot(lot.id);
-}
 async function loadLogs(lot) {
   const container = document.getElementById('progress-history');
   let logs = lot.logs || [];
@@ -601,11 +566,68 @@ function syncBankControl(financingType, bankName) {
   renderBankLogoPreview(bankName || '');
 }
 
-function getSelectedBankValue() {
+function getSelectedBankValue() function handlePolygonClick(lotId) {
+  if (typeof calibratorMode !== 'undefined' && calibratorMode) return;
+  const lot = lots.find(l => l.id === lotId);
+  if (!lot) return;
+
+  const status = lot.status || 'tersedia';
+  const isBookedOrSold = ['booking', 'dipesan', 'terpesan', 'terjual', 'serah_terima'].includes(status);
+
+  if (!isBookedOrSold) {
+    openLot(lot.id);
+    return;
+  }
+
+  const labelMap = {
+    booking: 'Terpesan',
+    dipesan: 'Terpesan',
+    terpesan: 'Terpesan',
+    terjual: 'Terjual',
+    serah_terima: 'Serah Terima Kunci'
+  };
+
+  const badgeMap = {
+    booking: 'bg-amber-100 text-amber-800',
+    dipesan: 'bg-amber-100 text-amber-800',
+    terpesan: 'bg-amber-100 text-amber-800',
+    terjual: 'bg-emerald-100 text-emerald-800',
+    serah_terima: 'bg-rose-100 text-rose-800'
+  };
+
+  document.getElementById('lot-modal-title').innerText = `Kavling ${lot.id}`;
+  const badge = document.getElementById('lot-modal-badge');
+  badge.innerText = labelMap[status] || status;
+  badge.className = `mt-1 inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${badgeMap[status] || 'bg-slate-100 text-slate-700'}`;
+
+  const pembiayaan = [lot.financing_type, lot.bank_name].filter(Boolean).join(' - ') || '-';
+  document.getElementById('lot-modal-body').innerHTML = `
+    <div class="flex justify-between gap-2"><span class="text-slate-500">Pembeli</span><span class="font-semibold text-slate-900">${lot.buyer_name || '-'}</span></div>
+    <div class="flex justify-between gap-2"><span class="text-slate-500">No. HP</span><span class="font-medium text-slate-900">${lot.buyer_phone || '-'}</span></div>
+    <div class="flex justify-between gap-2"><span class="text-slate-500">Pembiayaan</span><span class="font-medium text-slate-900">${pembiayaan}</span></div>
+    <div class="flex justify-between gap-2"><span class="text-slate-500">Progres</span><span class="font-medium text-slate-900">${lot.progress_pct || 0}%</span></div>
+  `;
+
+  const editBtn = document.getElementById('lot-modal-edit-btn');
+  editBtn.onclick = () => {
+    closeLotInfoModal();
+    openLot(lot.id);
+  };
+
+  const modal = document.getElementById('lot-info-modal');
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+}
+
+function closeLotInfoModal() {
+  const modal = document.getElementById('lot-info-modal');
+  modal.classList.add('hidden');
+  modal.classList.remove('flex');
+} {
   ensureBankControl();
   const financingType = document.getElementById('input-financing')?.value || '';
   if (String(financingType).toLowerCase() !== 'kpr') return '';
   return document.getElementById('input-bank-name')?.value || '';
 }
-
+handlePolygonClick closeLotInfoModal
 initApp();
