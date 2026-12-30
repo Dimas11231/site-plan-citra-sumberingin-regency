@@ -630,7 +630,7 @@ function closeLotInfoModal() {
   const modal = document.getElementById('lot-info-modal');
   modal.classList.add('hidden');
   modal.classList.remove('flex');
-} {
+}
   ensureBankControl();
   const financingType = document.getElementById('input-financing')?.value || '';
   if (String(financingType).toLowerCase() !== 'kpr') return '';
