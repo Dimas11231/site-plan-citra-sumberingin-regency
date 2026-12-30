@@ -210,26 +210,39 @@ function getLotColorByStatus(status) {
   return '#ffffff';
 }
 
+// Baris 213–232 (ganti syncMapPolygonColors lama)
+const LOT_OVERLAY_COORDS = {
+  'A-1':  { left: 0, top: 0, width: 4, height: 4 },
+  'A-10': { left: 0, top: 0, width: 4, height: 4 },
+  'A-11': { left: 0, top: 0, width: 4, height: 4 },
+  'C-1':  { left: 0, top: 0, width: 4, height: 4 },
+};
+
 function syncMapPolygonColors(lotsData = []) {
-  const statusMap = new Map();
+  const layer = document.getElementById('lot-overlay-layer');
+  if (!layer || !Array.isArray(lotsData)) return;
+  layer.innerHTML = '';
+
   lotsData.forEach((lot) => {
     const key = normalizeLotKey(lot.id ?? lot.lot_id ?? lot.kode ?? lot.name);
-    if (key) statusMap.set(key, lot.status || 'tersedia');
-  });
+    const pos = LOT_OVERLAY_COORDS[key];
+    if (!pos) return;
 
-  document.querySelectorAll('[data-lot-id], [data-lot], polygon[id], path[id], g[id]').forEach((el) => {
-    const rawId = el.getAttribute('data-lot-id') || el.getAttribute('data-lot') || el.id || '';
-    const key = normalizeLotKey(rawId);
-    if (!statusMap.has(key)) return;
-
-    const color = getLotColorByStatus(statusMap.get(key));
-    const target = el.matches('polygon, path, rect') ? el : el.querySelector('polygon, path, rect');
-    if (target) {
-      target.style.fill = color;
-      target.style.fillOpacity = color === '#ffffff' ? '0.15' : '0.78';
-    }
-  });
+    const color = getLotColorByStatus(lot.status || 'tersedia');
+    const pin = document.createElement('button');
+    pin.type = 'button';
+    pin.title = `${key} (${lot.status || 'tersedia'})`;
+    Object.assign(pin.style, {
+      position: 'absolute', left: `${pos.left}%`, top: `${pos.top}%`,
+      width: `${pos.width}%`, height: `${pos.height}%`,
+      background: color, opacity: color === '#ffffff' ? '0.15' : '0.65',
+      border: '1px solid rgba(0,0,0,0.35)', cursor: 'pointer',
+    });
+    pin.addEventListener('click', () => typeof openLot === 'function' && openLot(lot.id ?? key));
+    layer.appendChild(pin);
+ });
 }
+
 function renderPolygons() {
   const svg = document.getElementById('siteplan-svg');
   let html = '';
