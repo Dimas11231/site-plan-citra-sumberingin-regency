@@ -223,10 +223,11 @@ function syncMapPolygonColors(lotsData = []) {
   if (!layer || !Array.isArray(lotsData)) return;
   layer.innerHTML = '';
 
-  lotsData.forEach((lot) => {
-    const key = normalizeLotKey(lot.id ?? lot.lot_id ?? lot.kode ?? lot.name);
-    const pos = LOT_OVERLAY_COORDS[key];
-    if (!pos) return;
+ // Baris 226–229 (di dalam lotsData.forEach di syncMapPolygonColors)
+const rawKey = lot.id ?? lot.lot_id ?? lot.kode ?? lot.name ?? '';
+const normalized = typeof normalizeLotKey === 'function' ? normalizeLotKey(rawKey) : String(rawKey);
+const key = String(normalized).trim().toUpperCase().replace(/^([A-Z]+)(\d+)$/, '$1-$2');
+const pos = LOT_OVERLAY_COORDS[key];
 
     const color = getLotColorByStatus(lot.status || 'tersedia');
     const pin = document.createElement('button');
