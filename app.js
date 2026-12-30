@@ -222,6 +222,11 @@ function syncMapPolygonColors(lotsData = []) {
   const layer = document.getElementById('lot-overlay-layer');
   if (!layer || !Array.isArray(lotsData)) return;
   layer.innerHTML = '';
+  lotsData.forEach((lot) => {
+    const rawKey = lot?.id ?? lot?.lot_id ?? lot?.kode ?? lot?.name ?? '';
+    const normalized = typeof normalizeLotKey === 'function' ? normalizeLotKey(rawKey) : String(rawKey);
+    const key = String(normalized).trim().toUpperCase().replace(/^([A-Z]+)(\d+)$/, '$1-$2');
+    const pos = LOT_OVERLAY_COORDS[key];
 
  // Baris 226–229 (di dalam lotsData.forEach di syncMapPolygonColors)
 const rawKey = lot.id ?? lot.lot_id ?? lot.kode ?? lot.name ?? '';
@@ -239,11 +244,12 @@ const pos = LOT_OVERLAY_COORDS[key];
       background: color, opacity: color === '#ffffff' ? '0.15' : '0.65',
       border: '1px solid rgba(0,0,0,0.35)', cursor: 'pointer',
     });
-   pin.addEventListener('click', () => {
+  layer.appendChild(pin);
+    pin.addEventListener('click', () => {
     if (typeof openLot === 'function') openLot(lot.id ?? key);
  });
+});
 }
-
 function renderPolygons() {
   const svg = document.getElementById('siteplan-svg');
   let html = '';
