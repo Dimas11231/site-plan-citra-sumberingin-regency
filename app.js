@@ -55,11 +55,13 @@ async function loadLotsFromSupabase() {
   const { data, error } = await supabaseClient.from('lots').select('*').order('id');
   if (error || !data || data.length === 0) {
     console.warn('Fallback ke default lots:', error);
-    lots = buildDefaultLots();
-    return;
-  }
-  lots = data.map(row => ({ ...row, logs: [] }));
-}
+   lots = buildDefaultLots();
+// Baris 59 (di dalam blok fallback loadLotsFromSupabase(), sebelum return;)
+if (typeof syncMapPolygonColors === 'function' && Array.isArray(lots)) syncMapPolygonColors(lots);
+ return;
+ }
+lots = data.map(row => ({ ...row, logs: [] }));
+if (typeof syncMapPolygonColors === 'function' && Array.isArray(lots)) syncMapPolygonColors(lots);
 
 function saveLocal() {
   try {
