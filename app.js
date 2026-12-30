@@ -239,8 +239,8 @@ const pos = LOT_OVERLAY_COORDS[key];
       background: color, opacity: color === '#ffffff' ? '0.15' : '0.65',
       border: '1px solid rgba(0,0,0,0.35)', cursor: 'pointer',
     });
-    pin.addEventListener('click', () => typeof openLot === 'function' && openLot(lot.id ?? key));
-    layer.appendChild(pin);
+   pin.addEventListener('click', () => {
+    if (typeof openLot === 'function') openLot(lot.id ?? key);
  });
 }
 
