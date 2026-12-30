@@ -631,10 +631,12 @@ function closeLotInfoModal() {
   modal.classList.add('hidden');
   modal.classList.remove('flex');
 }
+
+function getSelectedBankValue() {
   ensureBankControl();
   const financingType = document.getElementById('input-financing')?.value || '';
   if (String(financingType).toLowerCase() !== 'kpr') return '';
   return document.getElementById('input-bank-name')?.value || '';
 }
-handlePolygonClick closeLotInfoModal()
+
 initApp();
