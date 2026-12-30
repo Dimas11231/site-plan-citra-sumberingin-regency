@@ -56,12 +56,13 @@ async function loadLotsFromSupabase() {
   if (error || !data || data.length === 0) {
     console.warn('Fallback ke default lots:', error);
    lots = buildDefaultLots();
-// Baris 59 (di dalam blok fallback loadLotsFromSupabase(), sebelum return;)
-if (typeof syncMapPolygonColors === 'function' && Array.isArray(lots)) syncMapPolygonColors(lots);
+// Baris 59 (fallback)
+try { if (typeof syncMapPolygonColors === 'function' && Array.isArray(lots)) requestAnimationFrame(() => syncMapPolygonColors(lots)); } catch (_) {}
  return;
- }
+  }
 lots = data.map(row => ({ ...row, logs: [] }));
-if (typeof syncMapPolygonColors === 'function' && Array.isArray(lots)) syncMapPolygonColors(lots);
+try { if (typeof syncMapPolygonColors === 'function' && Array.isArray(lots)) requestAnimationFrame(() => syncMapPolygonColors(lots)); } catch (_) {}
+}
 
 function saveLocal() {
   try {
