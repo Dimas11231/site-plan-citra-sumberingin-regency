@@ -442,7 +442,9 @@ async function resetLotData(lotId) {
 
   renderStats();
   renderLotList();
-  renderPolygons();
+  renderPolygons(); 
+  // Baris 446 (tepat setelah renderPolygons(); di baris 445)
+if (typeof syncMapPolygonColors === 'function' && Array.isArray(lots)) syncMapPolygonColors(lots);
   openLot(lot.id);
   alert(`Kavling ${lot.id} berhasil dikembalikan ke Tersedia.`);
   }
