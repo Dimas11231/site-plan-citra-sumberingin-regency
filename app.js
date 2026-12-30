@@ -192,6 +192,41 @@ function renderPolygons() {
 
   svg.innerHTML = html;
 }
+
+function normalizeLotKey(id) {
+  return String(id || '')
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, '');
+}
+
+function getLotColorByStatus(status) {
+  const s = String(status || 'tersedia').toLowerCase().trim();
+  if (s === 'serah_terima' || s === 'serah terima' || s === 'bast') return '#e11d48';
+  if (s === 'terjual' || s === 'sold' || s === 'akad') return '#059669';
+  if (s === 'booking' || s === 'dipesan' || s === 'terpesan') return '#d97706';
+  return '#ffffff';
+}
+
+function syncMapPolygonColors(lotsData = []) {
+  const statusMap = new Map();
+  lotsData.forEach((lot) => {
+    const key = normalizeLotKey(lot.id ?? lot.lot_id ?? lot.kode ?? lot.name);
+    if (key) statusMap.set(key, lot.status || 'tersedia');
+  });
+
+  document.querySelectorAll('[data-lot-id], [data-lot], polygon[id], path[id], g[id]').forEach((el) => {
+    const rawId = el.getAttribute('data-lot-id') || el.getAttribute('data-lot') || el.id || '';
+    const key = normalizeLotKey(rawId);
+    if (!statusMap.has(key)) return;
+
+    const color = getLotColorByStatus(statusMap.get(key));
+    const target = el.matches('polygon, path, rect') ? el : el.querySelector('polygon, path, rect');
+    if (target) {
+      target.style.fill = color;
+      target.style.fillOpacity = color === '#ffffff' ? '0.15' : '0.78';
+    }
+  });
+}
 function renderPolygons() {
   const svg = document.getElementById('siteplan-svg');
   let html = '';
