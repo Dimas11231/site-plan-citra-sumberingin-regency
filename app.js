@@ -566,13 +566,6 @@ function syncBankControl(financingType, bankName) {
   renderBankLogoPreview(bankName || '');
 }
 
-function getSelectedBankValue() {
-  ensureBankControl();
-  const financingType = document.getElementById('input-financing')?.value || '';
-  if (String(financingType).toLowerCase() !== 'kpr') return '';
-  return document.getElementById('input-bank-name')?.value || '';
-}
-
 function handlePolygonClick(lotId) {
   if (typeof calibratorMode !== 'undefined' && calibratorMode) return;
   const lot = lots.find(l => l.id === lotId);
